@@ -179,7 +179,7 @@ function writeFooter(ast, functionsAsm, writeLines)
   const width = Math.max(...symbols.map(s => s.length), 0);
 
   writeLines([`.create "${name}.h", 0`]);
-  for(const sym of symbols) {
+  for(const sym of [...new Set(symbols)]) {
     writeLines(`  .ascii "  constexpr uint32_t ${sym.padEnd(width)} = 0x", tohex(${sym}, 4), ";", 10`);
   }
   writeLines([".close", ""]);
