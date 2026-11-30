@@ -15,6 +15,7 @@ import {isVecType, isTwoRegType} from "./dataTypes/dataTypes.js";
 import {POW2_SWIZZLE_VAR} from "./syntax/swizzle.js";
 import {ANNOTATIONS, getAnnotationVal} from "./syntax/annotations.js";
 import {astCalcPartsToASM} from "./astCalcNormalizer.js";
+import {getTagLabel} from './writer/utils';
 
 const VECTOR_TYPES = ["vec16", "vec32"];
 
@@ -377,6 +378,7 @@ function scopedBlockToASMInner(block, args = [], isCommand = false)
   for(const st of block.statements)
   {
     state.line = st.line || 0;
+    const resStart = res.length;
 
     switch(st.type) 
     {
@@ -482,6 +484,19 @@ function scopedBlockToASMInner(block, args = [], isCommand = false)
     }
 
     if(st.type !== "annotation") {
+      // make sure only one instruction gets a tag if set
+      const tagSet = new Set();
+      for(let i=resStart; i<res.length && res[i]; ++i) 
+      {
+        const tag = getTagLabel(res[i]);
+        if(tagSet.has(tag)) {
+          res[i].annotations = res[i].annotations.filter(
+            a => a.name !== ANNOTATIONS.Tag
+          );
+        }
+        if(tag)tagSet.add(tag);
+      }
+
       state.clearAnnotations();
     }
   }

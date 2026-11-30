@@ -140,6 +140,24 @@ tail:
   nop`);
   });
 
+  test('Tag - only keep on first op', async () => {
+    const {asm, warn} = await transpileSource(`function test_tag() {
+    u32<$t0> a;
+    @Tag("A") goto TAG_B;
+    @Tag("B") a = 0x11223344;
+    }`, CONF);
+
+    expect(warn).toBe("");
+    expect(asm).toBe(
+`test_tag:
+  TAG_A: j TAG_B
+  nop
+  TAG_B: lui $t0, 0x1122
+  ori $t0, $t0, 0x3344
+  jr $ra
+  nop`);
+  });
+
   test('Tag (declaration-assignment)', async () => {
     const {asm, warn} = await transpileSource(`function test_tag() {
     @Tag("TEST") u32<$t0> a = 1;
