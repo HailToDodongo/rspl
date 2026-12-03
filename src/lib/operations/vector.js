@@ -158,6 +158,7 @@ function opMove(varRes, varRight)
 
   // broadcasting 4 lanes to the other 4 lanes (aka half-vector move)
   if(isHalfMove) {
+    state.getRequiredMem(LABELS.RSPQ_SCRATCH_MEM, "RSPQ_SCRATCH_MEM");
     state.addAnnotation("Barrier", "__SCRATCH_MEM__");
     return [
       ...opStore(varRight, [{type: "num", value: LABELS.RSPQ_SCRATCH_MEM}], false, false),

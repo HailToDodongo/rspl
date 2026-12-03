@@ -37,6 +37,24 @@ describe('armips', () =>
     expect(asm).toContain("mfc2 $a2, $v03[12]");
   });
 
+  test('no indirect RSPQ_SCRATCH_MEM', async () => {
+    await expect(transpileSource(`
+      function test() {
+        vec16<$v01> a;
+        vec16<$v03> b;
+        a.XYZW = b.xyzw;
+      }
+    `, CONF)).rejects.toThrow("RSPQ_SCRATCH_MEM not known!");
+  });
+
+  test('no direct RSPQ_SCRATCH_MEM', async () => {
+    await expect(transpileSource(`
+      function test() {
+        u32<$t0> a = load(RSPQ_SCRATCH_MEM);
+      }
+    `, CONF)).rejects.toThrow();
+  });
+
   test('Command args past $a0-$a1 are loaded relative to $gp', async () => {
     const {asm, warn} = await transpileSource(`
       command Cmd_Test(u32 a, u32 b, u32 c, u8 d, u32<$s5> e)

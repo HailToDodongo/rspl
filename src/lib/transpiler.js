@@ -139,9 +139,8 @@ export async function transpileSource(source, config, updateCb = undefined)
  */
 export async function transpile(ast, updateCb, config = {})
 {
-  state.reset();
   normalizeConfig(config);
-  state.config = config; // everything below reads it from here
+  state.reset(config); // everything below reads the config from the state
 
   state.target = rspq;
   if(config.magma)state.target = magma;

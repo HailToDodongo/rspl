@@ -42,8 +42,8 @@ const state =
   /** @type {Target} target */
   target: rspq,
 
-  reset() {
-    state.config = {};
+  reset(config = {}) {
+    state.config = config;
     state.nextLabelId = 0;
     state.func = "";
     state.funcType = "";
@@ -62,8 +62,10 @@ const state =
     // regs the allocator had to hand out although they were wanted later
     state.fallbackAllocRegs = new Set();
 
-    for(let globalLabel of Object.values(LABELS)) {
-      this.declareMemVar(globalLabel, "u16", 1);
+    if(!config.armips) {
+      for(let globalLabel of Object.values(LABELS)) {
+        this.declareMemVar(globalLabel, "u16", 1);
+      }
     }
   },
 
