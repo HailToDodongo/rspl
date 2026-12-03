@@ -37,14 +37,46 @@ describe('armips', () =>
     expect(asm).toContain("mfc2 $a2, $v03[12]");
   });
 
-  test('no indirect RSPQ_SCRATCH_MEM', async () => {
-    await expect(transpileSource(`
+  test('No RSPQ_SCRATCH_MEM, vec16 half-move', async () => {
+    const {asm, warn} = await transpileSource(`
       function test() {
         vec16<$v01> a;
         vec16<$v03> b;
         a.XYZW = b.xyzw;
       }
-    `, CONF)).rejects.toThrow("RSPQ_SCRATCH_MEM not known!");
+    `, CONF);
+
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  vmov $v01[4], $v03[0]
+  vmov $v01[5], $v03[1]
+  vmov $v01[6], $v03[2]
+  vmov $v01[7], $v03[3]
+  jr $ra
+  nop`);
+  });
+
+  test('No RSPQ_SCRATCH_MEM, vec32 half-move', async () => {
+    const {asm, warn} = await transpileSource(`
+      function test() {
+        vec32<$v01> a;
+        vec32<$v03> b;
+        a.xyzw = b.XYZW;
+      }
+    `, CONF);
+
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  vmov $v01[0], $v03[4]
+  vmov $v02[0], $v04[4]
+  vmov $v01[1], $v03[5]
+  vmov $v02[1], $v04[5]
+  vmov $v01[2], $v03[6]
+  vmov $v02[2], $v04[6]
+  vmov $v01[3], $v03[7]
+  vmov $v02[3], $v04[7]
+  jr $ra
+  nop`);
   });
 
   test('no direct RSPQ_SCRATCH_MEM', async () => {
