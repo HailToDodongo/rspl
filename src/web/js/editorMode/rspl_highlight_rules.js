@@ -33,7 +33,7 @@ const rsplHighlightRules = function() {
           "shader", "uniform", "attribute",
           "if", "else", "for", "goto", "break", "continue",
           "include", "extern", "while",
-          "const", "undef", "exit", "loop",
+          "const", "undef", "exit", "return", "loop",
 
           "s8","u8","s16","u16","s32","u32",
           "vec16","vec32",

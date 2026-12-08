@@ -74,6 +74,7 @@ const lexer = moo.compile({
 	KWConst   : "const",
 	KWUndef   : "undef",
 	KWExit    : "exit",
+	KWReturn  : "return",
 	KWAlign   : "alignas",
 	KWUniform : "uniform",
 	KWAttr	  : "attribute",
@@ -243,7 +244,7 @@ FunctonDefArg -> %DataType RegDefPair:? _ %VarName {% d => ({
 	name: d[3] && d[3].value
 })%}
 
-Expression ->  _ (ExprVarDeclAssign | ExprVarDecl | ExprVarUndef | ExprVarAssign | ExprFuncCall | ExprGoto | ExprContinue | ExprBreak | ExprExit) %StmEnd {% (d) => d[1][0] %}
+Expression ->  _ (ExprVarDeclAssign | ExprVarDecl | ExprVarUndef | ExprVarAssign | ExprFuncCall | ExprGoto | ExprContinue | ExprBreak | ExprExit | ExprReturn) %StmEnd {% (d) => d[1][0] %}
 
 Annotation -> _ %AnnoStart %VarName (%ArgsStart _ AnnotationArg (_ %Seperator _ %VarName):? _ %ArgsEnd):? {% d => ({
 	type: "annotation",
@@ -326,6 +327,7 @@ ExprGoto -> %KWGoto _ %VarName {% d => ({
 ExprContinue -> %KWContinue {% d => ({type: "continue", line: d[0].line})%}
 ExprBreak    -> %KWBreak    {% d => ({type: "break",    line: d[0].line})%}
 ExprExit     -> %KWExit     {% d => ({type: "exit",     line: d[0].line})%}
+ExprReturn   -> %KWReturn   {% d => ({type: "return",   line: d[0].line})%}
 
 ExprCompare -> _ FuncArg _ (%OperatorCompare | %TypeStart | %TypeEnd) _ FuncArg {% d => ({
 	type: "compare",

@@ -18,6 +18,62 @@ describe('Control', () =>
   nop`);
   });
 
+  test('Return in function', async () => {
+    const {asm, warn} = await transpileSource(`function test(u32<$t0> a)
+{
+  if(a == 0) {
+    return;
+  }
+  a += 1;
+}`, CONF);
+
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  bne $t0, $zero, LABEL_test_0001
+  nop
+  jr $ra
+  nop
+  LABEL_test_0001:
+  addiu $t0, $t0, 1
+  jr $ra
+  nop`);
+  });
+
+  test('Return in command', async () => {
+    const src = (stmt) => `command<0> test(u32 a)
+{
+  if(a == 0) {
+    ${stmt};
+  }
+  a += 1;
+}`;
+    const {asm, warn} = await transpileSource(src("return"), CONF);
+    expect(warn).toBe("");
+    expect(asm).toContain("j RSPQ_Loop");
+    expect(asm).not.toContain("jr $ra");
+    expect(asm).toBe((await transpileSource(src("exit"), CONF)).asm);
+  });
+
+  test('Return in macro', async () => {
+    const {asm, warn} = await transpileSource(`
+macro test() { return; }
+function func() { test(); }
+command<0> cmd() { test(); }`, CONF);
+
+    expect(warn).toBe("");
+    expect(asm).toBe(
+`func:
+  jr $ra
+  nop
+  jr $ra
+  nop
+cmd:
+  j RSPQ_Loop
+  nop
+  j RSPQ_Loop
+  nop`);
+  });
+
   test('Unlikely If', async () => {
     const {asm, warn} = await transpileSource(`state { u32 FOO; }
 function test()

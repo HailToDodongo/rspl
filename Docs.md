@@ -265,10 +265,21 @@ goto LabelA;
 ```
 
 For exiting commands specifically, there is the `exit` statement.<br>
-This can be used inside commands, functions and macros to stop the execution and return to libdragon's code.<br>
+This can be used inside commands, functions and macros to stop the execution and return to the command queue code.<br>
 ```c++
 function test() {
   exit; // returns to 
+}
+```
+
+If you only want to return from a function, you can also use `return`<br>
+Inside of a `command` is is the same as `exit`.<br>
+Return-values are not supported.<br>
+
+```c++
+function test(u32 a) {
+  if(a == 0)return;
+  a += 1;
 }
 ```
 

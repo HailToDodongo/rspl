@@ -462,6 +462,10 @@ function scopedBlockToASMInner(block, args = [], isCommand = false)
         res.push(asm("j", [state.target.labelQueue]), asmNOP());
       } break;
 
+      case "return":
+        res.push(...returnToASM(state.funcType));
+      break;
+
       case "continue": {
         const labelStart = state.getScope().labelStart;
         if(!labelStart)state.throwError("'continue' cannot find a label to jump to!", st);
@@ -501,6 +505,17 @@ function scopedBlockToASMInner(block, args = [], isCommand = false)
     }
   }
   return res;
+}
+
+/**
+ * @param {string} blockType
+ * @returns {ASM[]}
+ */
+function returnToASM(blockType)
+{
+  return ["command", "shader"].includes(blockType)
+    ? [asm("j", [state.target.labelQueue]), asmNOP()]
+    : [asm("jr", [REG.RA]), asmNOP()];
 }
 
 function getArgSize(block)
@@ -592,11 +607,7 @@ export function ast2asm(ast)
       const needsReturn = !getAnnotationVal(block.annotations || [], ANNOTATIONS.NoReturn);
 
       if(needsReturn) {
-        if(["command", "shader"].includes(block.type)) {
-          blockAsm.push(asm("j", [state.target.labelQueue]), asmNOP());
-        } else {
-          blockAsm.push(asm("jr", [REG.RA]), asmNOP());
-        }
+        blockAsm.push(...returnToASM(block.type));
       }
       // out-of-line @Unlikely blocks follow the return
       blockAsm.push(...coldBlocks);
