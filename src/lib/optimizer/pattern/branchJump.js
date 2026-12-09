@@ -9,6 +9,8 @@ import {invertBranchOp} from "../../operations/branch.js";
 import {BRANCH_OPS, OP_FLAG_IS_BRANCH, OP_FLAG_IS_NOP} from "../asmScanDeps.js";
 import {isGeneratedLabel} from "../labels.js";
 
+const LINKED_BRANCH = {bltz: "bltzal", bgez: "bgezal"};
+
 /**
  * If a branch has the form of: " if(cond)goto TARGET; "
  * It will result in:
@@ -22,7 +24,8 @@ import {isGeneratedLabel} from "../labels.js";
  * We can invert the condition to avoid to jumps and a label.
  *
  * If the `j TARGET` is a `jal TARGET` instead, we can still apply this optimization.
- * However, a manual assignment of the return register is required.#
+ * However, a manual assignment of the return register is required.
+ * Alternatively if bltz / bgez can be used we can directly jump
  *
  * @param {ASMFunc} asmFunc
  */
@@ -53,10 +56,17 @@ export function branchJump(asmFunc)
 
         // if it was a jal, we need to manually assign the return register
         if(jumpOp === "jal") {
+          const funcArgs = lines[i+2].funcArgs;
           lines.splice(i+2, 2); // remove jump, delay-slot
 
-          if(!line.labelEnd)state.throwError("Missing labelEnd for branch, this is a bug in RSPL, please let me know");
-          lines.splice(i, 0, asm("ori", [REG.RA, REG.ZERO, line.labelEnd]));
+          if(LINKED_BRANCH[line.op]) {
+            // the linked version sets the return to right after the delay-slot, which is the end label
+            line.op = LINKED_BRANCH[line.op];
+            line.funcArgs = funcArgs;
+          } else {
+            if(!line.labelEnd)state.throwError("Missing labelEnd for branch, this is a bug in RSPL, please let me know");
+            lines.splice(i, 0, asm("ori", [REG.RA, REG.ZERO, line.labelEnd]));
+          }
         } else {
           if(labelUsed) {
             lines.splice(i+2, 2); // remove jump, delay-slot

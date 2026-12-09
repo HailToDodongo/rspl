@@ -153,6 +153,7 @@ const state =
     state.declareVar("RA", "u32", REG.RA, false);
     state.declareVar("GP", "u32", REG.GP, false, true);
     state.declareVar("VTEMP", "vec16", REG.VTEMP0, false, true);
+    state.declareVar("AT", "u32", REG.AT, false, true);
 
     // Global register variables live in every functions root scope
     for(const g of state.globalVars) {

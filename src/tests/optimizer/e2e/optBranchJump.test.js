@@ -145,4 +145,47 @@ test:
   j L_A
   addiu $t0, $t0, 2`);
   });
+
+  const callSrc = cond => `function other(u32<$t1> x);
+    function test() {
+      s32<$t0> a;
+      u32<$t1> x;
+      if(${cond}) {
+        other(x);
+      }
+      a += 1;
+    }`;
+
+  test('Branch + Call - linked branch (< 0)', async () => {
+    const {asm, warn} = await transpileSource(callSrc("a < 0"), CONF);
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  bltzal $t0, other
+  nop
+  LABEL_test_0001:
+  jr $ra
+  addiu $t0, $t0, 1`);
+  });
+
+  test('Branch + Call - linked branch (>= 0)', async () => {
+    const {asm, warn} = await transpileSource(callSrc("a >= 0"), CONF);
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  bgezal $t0, other
+  nop
+  LABEL_test_0001:
+  jr $ra
+  addiu $t0, $t0, 1`);
+  });
+
+  test('Branch + Call - other compares set $ra', async () => {
+    const {asm, warn} = await transpileSource(callSrc("a == 0"), CONF);
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  beq $t0, $zero, other
+  ori $ra, $zero, LABEL_test_0001
+  LABEL_test_0001:
+  jr $ra
+  addiu $t0, $t0, 1`);
+  });
 });
