@@ -66,7 +66,7 @@ export function asmOptimizePattern(asmFunc)
  */
 const POOL_SIZE            = 8;   // sub-iterations per variant
 const PREFER_STALLS_RATE   = 0.20;  // chance to directly fill a stall instead of a random pick
-const PREFER_PAIR_RATE     = 0.80;  // chance to directly fill a stall instead of a random pick
+const PREFER_PAIR_RATE     = 0.80;  // chance to move next to an unpaired op or delay-slot instead of a random pick
 
 const MAX_STEPS_NO_CHANGE  = 5000; // steps with no better results until we generate new variants
 const SEARCH_VARIANT_SEARCH = 10; // how many variants to check when searching a worse solution
@@ -196,17 +196,21 @@ function optimizeStep(asmFunc)
   // we cannot do this all the time
   let foundIndex = false;
   if(rand() < PREFER_PAIR_RATE) {
+    // either check unpaired ops or a NOP (delay-slot)
+    const isVector = asmFunc.asm[i].opFlags & OP_FLAG_IS_VECTOR;
+    const candidates = [];
     for(let j of reorderIndices) {
-      if((asmFunc.asm[j].opFlags & OP_FLAG_IS_VECTOR) !== (asmFunc.asm[i].opFlags & OP_FLAG_IS_VECTOR)
-      ) {
-        let paired = asmFunc.asm[j].debug.paired;
-        if(!paired) {
-          targetIdx = j;
-          foundIndex = true;
-        }
-      }
+      if(j === i)continue;
+      const target = asmFunc.asm[j];
+      const isCandidate = (target.opFlags & OP_FLAG_IS_NOP)
+        || ((target.opFlags & OP_FLAG_IS_VECTOR) !== isVector && !target.debug.paired);
+      if(isCandidate)candidates.push(j);
     }
-    if(!foundIndex)return;
+    if(candidates.length) {
+      targetIdx = candidates[getRandIndex(candidates.length)];
+      foundIndex = true;
+    }
+    // fall through if nothing was found
   }
 
   if(!foundIndex && rand() < PREFER_STALLS_RATE) {
