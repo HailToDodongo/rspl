@@ -47,6 +47,7 @@ export function evalFunctionCost(asmFunc)
   let pc = 0;
   /** @type {ASM[]} */
   let ops = asmFunc.asm.filter(asm => asm.type === ASM_TYPE.OP);
+  for(const op of ops)op.debug.stall = 0;
 
   const ticks = (count) => {
     lastLoadPosMask = lastLoadPosMask >>> count;
@@ -65,7 +66,10 @@ export function evalFunctionCost(asmFunc)
         // check if one of our source or destination reg as written to in the last instruction
         for(const regSrc of execOp.depsStallSourceIdx) {
           const left = regStallEnd[regSrc] - cycle;
-          if(left > 0)ticks(left);
+          if(left > 0) {
+            execOp.debug.stall += left;
+            ticks(left);
+          }
         }
         // if a store happens exactly two cycles after a load, stall it
         if(lastLoadPosMask & 0b001 && (execOp.opFlags & OP_FLAG_IS_MEM_STALL_STORE)) {

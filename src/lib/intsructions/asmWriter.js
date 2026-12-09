@@ -50,6 +50,7 @@ function getDebugData() {
     reorderLineMin: 0,
     reorderLineMax: 0,
     cycle: 0,
+    stall: 0,
   };
 }
 
