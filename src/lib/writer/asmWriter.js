@@ -9,6 +9,7 @@ import {ASM_TYPE} from "../intsructions/asmWriter.js";
 import {REGS_SCALAR} from "../syntax/registers.js";
 import {ANNOTATIONS, getAnnotationVal} from "../syntax/annotations.js";
 import {getAsmLabels, getAttrLoaderLabel, getAttrPatchLabel, getTagLabel, stringifyInstr} from './utils';
+import {getUsedRegs} from './usedRegs.js';
 
 import rspq from "../targets/rspq.js";
 import armips from "../targets/armips.js";
@@ -152,7 +153,10 @@ export function writeASM(ast, functionsAsm)
       writeLines(state.target.alignDirective(align));
     }
 
-    if (block.type !== "shader") writeLines(block.name + ":");
+    if (block.type !== "shader") {
+      const regs = (config.debugInfo && block.type === "function") ? getUsedRegs(block, functionsAsm) : [];
+      writeLines(block.name + ":" + (regs.length ? comment("Regs: " + regs.join(", ")) : ""));
+    }
 
     let lastAsm = block.asm[0] || null;
     for (const asm of block.asm) {

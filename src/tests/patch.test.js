@@ -1,9 +1,6 @@
 import * as transpiler from "../lib/transpiler";
 import {transpileSource} from "../lib/transpiler";
 
-// Function patching (--patch), 
-// only the named functions are optimized and spliced into an existing file
-
 const getFunctionStartEnd = (source, funcName) => transpiler.getFunctionStartEnd(source, funcName);
 const patchAsmFunctions = (oldAsm, newAsm, funcNames, regions) => transpiler.patchAsmFunctions(oldAsm, newAsm, funcNames, regions);
 
@@ -109,6 +106,37 @@ describe('Patch', () =>
   test('missing in target file throws', () => {
     expect(() => patchAsmFunctions(OLD_ASM, NEW_ASM, ["funcD"]))
       .toThrow("Function funcD not found in output file!");
+  });
+
+  test('label with comment', () => {
+    const oldAsm = 
+`XfuncA:
+  x
+funcA:
+  old
+funcB: // Regs: $t0
+  old
+`;
+
+const newAsm = 
+`XfuncA:
+  y
+funcA: // Regs: $t1
+  new
+funcB: // Regs: $t2
+  new
+`;
+
+const expected = 
+`XfuncA:
+  x
+funcA: // Regs: $t1
+  new
+funcB: // Regs: $t2
+  new
+`;
+
+    expect(patchAsmFunctions(oldAsm, newAsm, ["funcA", "funcB"])).toBe(expected);
   });
 
   test('sections are replaced as a whole', () => {

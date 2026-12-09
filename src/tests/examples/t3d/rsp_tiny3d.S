@@ -195,7 +195,7 @@
 OVERLAY_CODE_START:
 
 .align 3
-CLIPPING_CODE_TARGET:
+CLIPPING_CODE_TARGET: ## Regs: $t0, $t2, $s0, $ra
   lhu $t0, %lo(CLIP_CODE_SIZE)                       ## L:306  |      ^ | u16<$t0> codeSize = load(CLIP_CODE_SIZE);
   sb $t0, %lo(CLIP_CODE_ADDR)($zero)                 ## L:309  |    **4 | store(codeSize:u8, CLIP_CODE_ADDR);
   addiu $t0, $t0, -1                                 ## L:313  |      5 | dma_in(targetImem, codeAddr, codeSize);
@@ -391,7 +391,7 @@ VertexFX_None:
   slv $v03, 0, 12, $s6                               ## L:591  |     *4 | store(uv.xy, ptrBuffA, 0x0C);
   j RSPQ_Loop                                        ## L:583  |      5 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
   nop                                                ## L:583  |     *7 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
-VertexFX_Spherical:
+VertexFX_Spherical: ## Regs: $v03, $v04, $v05
   vge $v05, $v05, $v00.e0                            ## L:605  |      ^ | posClipInt = posClipInt >= 0;
   vsubc $v04, $v05, $v12.v                           ## L:606  |   ***5 | uvOffsetFactor = posClipInt - screenOffset;
   vlt $v04, $v04, $v12                               ## L:607  |   ***9 | uvOffsetFactor = uvOffsetFactor < screenOffset;
@@ -406,7 +406,7 @@ VertexFX_Spherical:
   slv $v03, 0, 12, $s6                               ## L:617  |    *33 | store(uv.xy, ptrBuffA, 0x0C);
   j RSPQ_Loop                                        ## L:583  |     34 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
   nop                                                ## L:583  |    *36 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
-VertexFX_CelShadeColor:
+VertexFX_CelShadeColor: ## Regs: $v03, $v04
   vge $v04, $v04, $v04.h1                            ## L:629  |      ^ | color = max(color, color.yyyyYYYY);
   vge $v04, $v04, $v04.h2                            ## L:630  |   ***5 | color = max(color, color.zzzzZZZZ);
   vmov $v03.e0, $v04.e0                              ## L:631  |   ***9 | uv.x = color.x;
@@ -416,7 +416,7 @@ VertexFX_CelShadeColor:
   slv $v03, 0, 12, $s6                               ## L:634  |    *17 | store(uv.xy, ptrBuffA, 0x0C);
   j RSPQ_Loop                                        ## L:583  |     18 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
   nop                                                ## L:583  |    *20 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
-VertexFX_CelShadeAlpha:
+VertexFX_CelShadeAlpha: ## Regs: $v03
   vmov $v03.e0, $v04.e3                              ## L:646  |      ^ | uv.x = color.w;
   vmov $v03.e2, $v04.e7                              ## L:647  |      2 | uv.z = color.W;
   slv $v03, 4, 12, $s5                               ## L:650  |   ***6 | store(uv.zw, ptrBuffB, 0x0C);
@@ -424,7 +424,7 @@ VertexFX_CelShadeAlpha:
   slv $v03, 0, 12, $s6                               ## L:649  |     *9 | store(uv.xy, ptrBuffA, 0x0C);
   j RSPQ_Loop                                        ## L:583  |     10 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
   nop                                                ## L:583  |    *12 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
-VertexFX_Outline:
+VertexFX_Outline: ## Regs: $v05, $v29
   vmulf $v29, $v02, $v09.v                           ## L:662  |      ^ | VTEMP = normal:sfract * uvGenArgs;
   vmadh $v05, $v05, $v30.e7                          ## L:663  |      2 | posClipInt:sint = posClipInt:sint +* 1;
   slv $v05, 8, 0, $s5                                ## L:669  |   ***6 | store(posClipInt.XY, ptrBuffB, 0x00);
@@ -432,7 +432,7 @@ VertexFX_Outline:
   slv $v05, 0, 0, $s6                                ## L:668  |     *9 | store(posClipInt.xy, ptrBuffA, 0x00);
   j RSPQ_Loop                                        ## L:583  |     10 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
   nop                                                ## L:583  |    *12 | if(prt3d == ptr3dEnd)goto RSPQ_Loop;
-pointLight:
+pointLight: ## Regs: $at, $t7, $t9, $v01, $v08, $v21, $v22, $v23, $v24, $v25, $v26, $v27, $v28
   bne $t9, $zero, LABEL_pointLight_000C              ## L:685  |      ^ | if(!mvMatrixLoaded) {
   lhu $t7, 14($s3)                                   ## L:684  |     *3 | lightSize:u16 = load(ptrLight, 14);
   ori $at, $zero, %lo(MATRIX_MV)                     ## L:261  |      4 | mat0 = load(MATRIX_MV, 0x00).xyzwxyzw;
@@ -515,7 +515,7 @@ pointLight:
   LABEL_pointLight_000E:
   jr $ra                                             ## L:737  |      ^ | }
   nop                                                ## L:737  |   *107 | }
-loadCurrentMVPMat:
+loadCurrentMVPMat: ## Regs: $at, $v21, $v22, $v23, $v24, $v25, $v26, $v27, $v28
   ori $at, $zero, %lo(MATRIX_MVP)                    ## L:744  |      ^ | mat0 = load(MATRIX_MVP, 0x00).xyzwxyzw;
   ldv $v27, 8, 0, $at                                ## L:744  |      2 | mat0 = load(MATRIX_MVP, 0x00).xyzwxyzw;
   ldv $v28, 0, 8, $at                                ## L:744  |      3 | mat0 = load(MATRIX_MVP, 0x00).xyzwxyzw;
@@ -566,7 +566,7 @@ T3DCmd_RenderMode:
   sw $a1, %lo(TRI_COMMAND)($zero)                    ## L:819  |      6 | store(triCommand, TRI_COMMAND);
   j RSPQ_Loop                                        ## L:820  |      7 | }
   sb $a0, %lo(FACE_CULLING)($zero)                   ## L:812  |     *9 | store(culling, FACE_CULLING);
-mulMat4Mat4:
+mulMat4Mat4: ## Regs: $v01, $v02, $v03, $v04, $v05, $v06, $v07, $v08, $v09, $v10, $v11, $v12, $v13, $v14, $v29
   ldv $v01, 0, 0, $s3                                ## L:842  |      ^ | vec32 matL0 = load(addrMatL, 0x00).xyzwxyzw;
   ldv $v01, 8, 0, $s3                                ## L:842  |      2 | vec32 matL0 = load(addrMatL, 0x00).xyzwxyzw;
   ldv $v02, 0, 8, $s3                                ## L:842  |      3 | vec32 matL0 = load(addrMatL, 0x00).xyzwxyzw;
@@ -632,7 +632,7 @@ mulMat4Mat4:
   sdv $v12, 8, 56, $s2                               ## L:868  |     62 | store(matR23.XYZW, addrOut, 0x30);
   jr $ra                                             ## L:869  |     63 | }
   sdv $v09, 0, 0, $s2                                ## L:865  |    *65 | store(matR01.xyzw, addrOut, 0x00);
-normalizeMatrixVector:
+normalizeMatrixVector: ## Regs: $t1, $s4, $v01, $v02, $v03, $v04, $v05, $v06, $v29
   ldv $v01, 0, 0, $s4                                ## L:881  |      ^ | vec32 v = load(addrIn, 0x00).xyzw;
   ldv $v02, 0, 8, $s4                                ## L:881  |      2 | vec32 v = load(addrIn, 0x00).xyzw;
   vmudl $v03, $v02, $v02.v                           ## L:884  |   ***6 | vec32 vLenInv = v * v;

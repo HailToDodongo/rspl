@@ -28,7 +28,7 @@ const grammar = nearly.Grammar.fromCompiled(grammarDef);
  */
 export function getFunctionStartEnd(source, funcName)
 {
-  const funcIdx = source.indexOf(funcName + ":\n");
+  const funcIdx = source.search(new RegExp(`^${funcName}:( (##|//) .*)?$`, "m"));
   if(funcIdx === -1) {
     throw new Error("Function " + funcName + " not found in output file!");
   }

@@ -463,7 +463,7 @@ TPXCmd_DrawColor:
   LABEL_TPXCmd_DrawColor_0004:
   j RDPQ_Send                                        ## L:907  |    391 | goto RDPQ_Send;
   ori $ra, $zero, %lo(RSPQ_Loop)                     ## L:906  |   *393 | RA = RSPQ_Loop;
-mulMat4Mat4:
+mulMat4Mat4: ## Regs: $v01, $v02, $v03, $v04, $v05, $v06, $v07, $v08, $v09, $v10, $v11, $v12, $v13, $v14, $v29
   ldv $v01, 0, 0, $s3                                ## L:932  |      ^ | vec32 matL0 = load(addrMatL, 0x00).xyzwxyzw;
   ldv $v01, 8, 0, $s3                                ## L:932  |      2 | vec32 matL0 = load(addrMatL, 0x00).xyzwxyzw;
   ldv $v02, 0, 8, $s3                                ## L:932  |      3 | vec32 matL0 = load(addrMatL, 0x00).xyzwxyzw;
