@@ -628,6 +628,9 @@ export function asmGetReorderIndices(asmList, i, range = undefined)
   {
     // even though we (may have) found a dependency, we still need to know if something tries to
     // read from one of our sources. Not doing so would prevent us from reordering the last write of a chain.
+
+    // only reads of regs written by both matter, stop if all were seen
+    const readCheckMask = lastWriteMask & mover.depsTargetMask;
     let fRead = (isPastBranch ? f-2 : f)
     for(; fRead < asmList.length; ++fRead) {
       lastReadMask |= asmList[fRead].depsSourceMask;
@@ -637,6 +640,7 @@ export function asmGetReorderIndices(asmList, i, range = undefined)
       if(asmList[fRead].opFlags & OP_FLAG_IS_BRANCH) {
         lastReadMask |= asmList[fRead].depsArgMask;
       }
+      if((lastReadMask & readCheckMask) === readCheckMask)break;
     }
   }
 
