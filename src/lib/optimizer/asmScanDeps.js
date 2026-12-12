@@ -26,7 +26,10 @@ export const LOAD_OPS = [...LOAD_OPS_SCALAR, ...LOAD_OPS_VECTOR];
 
 export const BRANCH_OPS = ["beq", "bne", "bgezal", "bltzal", "bgez", "bltz", "blez", "bgtz", "j", "jr", "jal", "jalr"];
 
-// ops that don't write to any register
+// ops that write a return address into $ra
+export const LINK_OPS = ["jal", "jalr", "bgezal", "bltzal"];
+
+// ops that don't write to any register (except $ra for LINK_OPS)
 export const READ_ONLY_OPS = [...BRANCH_OPS, ...STORE_OPS, "mtc0"];
 // ops not allowed to be moved, other instructions can still be moved around them
 export const IMMOVABLE_OPS = [...BRANCH_OPS, "nop"];
@@ -244,6 +247,9 @@ function expandRegister(regName) {
  * @param {ASM} line
  */
 export function getTargetRegs(line) {
+  if(LINK_OPS.includes(line.op)) {
+    return [REG.RA];
+  }
   if(READ_ONLY_OPS.includes(line.op)) {
     return [];
   }

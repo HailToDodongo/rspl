@@ -70,4 +70,42 @@ function test()
   jr $ra
   nop`);
   });
+
+  test('No fill - $ra read before jal', async () => {
+    const {asm, warn} = await transpileSource(`state { u16 BACKUP; }
+    function other(u32<$t1> x);
+    function test() {
+      u32<$t1> x;
+      store(RA:u16, BACKUP);
+      other(x);
+    }`, CONF);
+
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  sh $ra, %lo(BACKUP)($zero)
+  jal other
+  nop
+  jr $ra
+  nop`);
+  });
+
+  test('No fill - $ra write before linked branch', async () => {
+    const {asm, warn} = await transpileSource(`state { u16 BACKUP; }
+    function other(u32<$t1> x);
+    function test() {
+      s32<$t0> a;
+      u32<$t1> x;
+      store(RA:u16, BACKUP);
+      if(a < 0)other(x);
+    }`, CONF);
+
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  sh $ra, %lo(BACKUP)($zero)
+  bltzal $t0, other
+  nop
+  LABEL_test_0001:
+  jr $ra
+  nop`);
+  });
 });
