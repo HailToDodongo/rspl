@@ -188,4 +188,57 @@ test:
   jr $ra
   addiu $t0, $t0, 1`);
   });
+
+  const tailSrc = cond => `function other(u32<$t1> x);
+    function test() {
+      s32<$t0> a;
+      u32<$t1> x;
+      if(${cond}) {
+        other(x);
+      }
+    }`;
+
+  test('Branch + Call - tail-call', async () => {
+    const {asm, warn} = await transpileSource(tailSrc("a == 0"), CONF);
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  beq $t0, $zero, other
+  nop
+  jr $ra
+  nop`);
+  });
+
+  test('Branch + Call - tail-call instead of linked branch', async () => {
+    const {asm, warn} = await transpileSource(tailSrc("a < 0"), CONF);
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  bltz $t0, other
+  nop
+  jr $ra
+  nop`);
+  });
+
+  test('Branch + Call - tail-call keeps used label', async () => {
+    const {asm, warn} = await transpileSource(`function other(u32<$t1> x);
+    function test() {
+      s32<$t0> a;
+      u32<$t1> x;
+      if(a == 1)goto END;
+      x += 1;
+      if(a == 0) {
+        other(x);
+      }
+      END:
+    }`, CONF);
+    expect(warn).toBe("");
+    expect(asm).toBe(`test:
+  addiu $at, $zero, 1
+  beq $t0, $at, END
+  nop
+  beq $t0, $zero, other
+  addiu $t1, $t1, 1
+  END:
+  jr $ra
+  nop`);
+  });
 });

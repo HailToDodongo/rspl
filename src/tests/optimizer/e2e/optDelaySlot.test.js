@@ -97,6 +97,7 @@ function test()
       u32<$t1> x;
       store(RA:u16, BACKUP);
       if(a < 0)other(x);
+      x += 1; // avoid tail-call
     }`, CONF);
 
     expect(warn).toBe("");
@@ -106,6 +107,6 @@ function test()
   nop
   LABEL_test_0001:
   jr $ra
-  nop`);
+  addiu $t1, $t1, 1`);
   });
 });

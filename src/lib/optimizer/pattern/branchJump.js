@@ -25,7 +25,8 @@ const LINKED_BRANCH = {bltz: "bltzal", bgez: "bgezal"};
  *
  * If the `j TARGET` is a `jal TARGET` instead, we can still apply this optimization.
  * However, a manual assignment of the return register is required.
- * Alternatively if bltz / bgez can be used we can directly jump
+ * Alternatively if bltz / bgez can be used we can directly jump.
+ * If the code after the label returns (`jr $ra`) it becomes a tail-call.
  *
  * @param {ASMFunc} asmFunc
  */
@@ -58,11 +59,17 @@ export function branchJump(asmFunc)
         if(jumpOp === "jal") {
           const funcArgs = lines[i+2].funcArgs;
           lines.splice(i+2, 2); // remove jump, delay-slot
+          line.funcArgs = funcArgs;
 
-          if(LINKED_BRANCH[line.op]) {
+          let iNext = i+2;
+          while(lines[iNext]?.label)++iNext;
+          const isTailCall = lines[iNext]?.op === "jr" && lines[iNext].args[0] === REG.RA;
+
+          if(isTailCall) {
+            if(!labelUsed)lines.splice(i+2, 1); // remove temp-label
+          } else if(LINKED_BRANCH[line.op]) {
             // the linked version sets the return to right after the delay-slot, which is the end label
             line.op = LINKED_BRANCH[line.op];
-            line.funcArgs = funcArgs;
           } else {
             if(!line.labelEnd)state.throwError("Missing labelEnd for branch, this is a bug in RSPL, please let me know");
             lines.splice(i, 0, asm("ori", [REG.RA, REG.ZERO, line.labelEnd]));
