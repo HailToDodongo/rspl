@@ -622,6 +622,15 @@ function opShiftRight(varRes, varLeft, varRight, logical)
       ];
     }
 
+    // there is no carry going on with an arithmetic shift, so do int first then the fraction
+    if(!logical && regsRes[0] !== regsL[1]) {
+      const regShift = shiftReg.reg + SWIZZLE_MAP[shiftReg.swizzle];
+      return [
+        asm("vmudm", [regsRes[0], regsL[0], regShift]),
+        asm("vmadl", [regsRes[1], regsL[1], regShift]),
+      ];
+    }
+
     // s16.s16 shift into s16.16 result
     instMid = logical ? "vmadn" : "vmadm";
     return [

@@ -1036,15 +1036,12 @@ describe('Vector - Ops', () =>
 
     expect(warn).toBe("");
     expect(asm).toBe(`test:
-  vmudl $v05, $v03, $v31.e0
-  vmadm $v04, $v02, $v31.e0
-  vmadn $v05, $v00, $v00
-  vmudl $v05, $v03, $v31.e3
-  vmadm $v04, $v02, $v31.e3
-  vmadn $v05, $v00, $v00
-  vmudl $v05, $v03, $v30.e6
-  vmadm $v04, $v02, $v30.e6
-  vmadn $v05, $v00, $v00
+  vmudm $v04, $v02, $v31.e0
+  vmadl $v05, $v03, $v31.e0
+  vmudm $v04, $v02, $v31.e3
+  vmadl $v05, $v03, $v31.e3
+  vmudm $v04, $v02, $v30.e6
+  vmadl $v05, $v03, $v30.e6
   jr $ra
   nop`);
   });

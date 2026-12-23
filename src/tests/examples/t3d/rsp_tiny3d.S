@@ -233,9 +233,8 @@ T3DCmd_VertLoad:
   ori $at, $zero, %lo(SCREEN_SCALE_OFFSET)           ## L:354  |      ^ | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
   ldv $v13, 0, 0, $at                                ## L:354  |     31 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
   ldv $v13, 8, 0, $at                                ## L:354  |     32 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
-  vmudl $v14, $v00, $v31.e7                          ## L:356  |      ^ | screenSize >>= 8;
-  vmadm $v13, $v13, $v31.e7                          ## L:356  |  ***36 | screenSize >>= 8;
-  vmadn $v14, $v00, $v00                             ## L:356  |     37 | screenSize >>= 8;
+  vmudm $v13, $v13, $v31.e7                          ## L:356  |  ***36 | screenSize >>= 8;
+  vmadl $v14, $v00, $v31.e7                          ## L:356  |     37 | screenSize >>= 8;
   ldv $v12, 0, 8, $at                                ## L:358  |      ^ | vec16 screenOffset = load(SCREEN_SCALE_OFFSET, 0x08).xyzwxyzw;
   ldv $v12, 8, 8, $at                                ## L:358  |     38 | vec16 screenOffset = load(SCREEN_SCALE_OFFSET, 0x08).xyzwxyzw;
   ori $at, $zero, %lo(FOG_SCALE_OFFSET)              ## L:359  |     39 | vec16 fogScaleOffset = load(FOG_SCALE_OFFSET).xyzw;
@@ -290,8 +289,8 @@ T3DCmd_VertLoad:
   luv $v03, 0, -8, $s3                               ## L:440  |    *95 | lightColor = load_vec_u8(ptrLight, -8);
   LABEL_T3DCmd_VertLoad_0003:
   luv $v04, 0, 0, $s3                                ## L:447  |     96 | color = load_vec_u8(ptrLight);
-  ori $ra, $zero, LABEL_T3DCmd_VertLoad_0005         ## L:970  |     97 | 
-  bne $t8, $zero, pointLight                         ## L:449  |     98 | if(isPointLight) {
+  ori $ra, $zero, LABEL_T3DCmd_VertLoad_0005         ## L:967  |     97 | 
+  bne $t8, $zero, pointLight                         ## L:449  |     98 | if(isPointLight) { ## Args: $s3, $v27, $v25, $v23, $v21, $v08, $v07, $v01, $v04, $t9, $t7
   vmulf $v01, $v07, $v02.v                           ## L:446  |   *100 | vec16 lightDirScale = norm:sfract * lightDirVec:sfract;
   LABEL_T3DCmd_VertLoad_0005:
   vmulu $v29, $v04, $v01.h0                          ## L:457  | ***104 | VTEMP = color:ufract  * lightDirScale:ufract.xxxxXXXX;
@@ -307,8 +306,8 @@ T3DCmd_VertLoad:
   vmadh $v01, $v15, $v05.h3                          ## L:471  |    113 | vec32 clipPlaneW = guardBandScale * posClip.wwwwWWWW;
   luv $v04, 0, 16, $s4                               ## L:473  |      ^ | color = load_vec_u8(prt3d, 0x10);
   addu $fp, $s6, $s1                                 ## L:474  |    114 | fogA = ptrBuffA + fogStoreOffset;
-  ori $ra, $zero, LABEL_T3DCmd_VertLoad_0006         ## L:970  |    115 | 
-  bne $t9, $zero, loadCurrentMVPMat                  ## L:476  |    116 | if(mvMatrixLoaded) {
+  ori $ra, $zero, LABEL_T3DCmd_VertLoad_0006         ## L:967  |    115 | 
+  bne $t9, $zero, loadCurrentMVPMat                  ## L:476  |    116 | if(mvMatrixLoaded) { ## Args: $v27, $v25, $v23, $v21
   vmadn $v02, $v00, $v00                             ## L:471  |   *118 | vec32 clipPlaneW = guardBandScale * posClip.wwwwWWWW;
   LABEL_T3DCmd_VertLoad_0006:
   vch $v29, $v05, $v05.h3                            ## L:484  |    119 | u32 rejCodes = clip(posClip, posClip.wwwwWWWW);
@@ -460,9 +459,8 @@ pointLight: ## Regs: $at, $t7, $t9, $v01, $v08, $v21, $v22, $v23, $v24, $v25, $v
   vmadh $v27, $v23, $v08.h2                          ## L:214  |     25 | out = mat2 +* vec.zzzzZZZZ;
   vmadn $v28, $v22, $v30.e7                          ## L:215  |     26 | out = mat3 +* 1;
   vmadh $v27, $v21, $v30.e7                          ## L:215  |     27 | out = mat3 +* 1;
-  vmudl $v28, $v28, $v31.e3                          ## L:691  |   **30 | vertPos >>= 4;
-  vmadm $v27, $v27, $v31.e3                          ## L:691  |     31 | vertPos >>= 4;
-  vmadn $v28, $v00, $v00                             ## L:691  |     32 | vertPos >>= 4;
+  vmudm $v27, $v27, $v31.e3                          ## L:691  |  ***31 | vertPos >>= 4;
+  vmadl $v28, $v28, $v31.e3                          ## L:691  |     32 | vertPos >>= 4;
   addiu $t9, $zero, 1                                ## L:692  |      ^ | mvMatrixLoaded = 1;
   LABEL_pointLight_000C:
   andi $t7, $t7, 32767                               ## L:695  |     33 | lightSize &= 0x7FFF;
@@ -646,9 +644,8 @@ normalizeMatrixVector: ## Regs: $t1, $s4, $v01, $v02, $v03, $v04, $v05, $v06, $v
   vrsqh $v03.e3, $v03.e0                             ## L:889  |  ***21 | vLenInv.w = invert_half_sqrt(vLenInv).x;
   vrsql $v04.e3, $v04.e0                             ## L:889  |     22 | vLenInv.w = invert_half_sqrt(vLenInv).x;
   vrsqh $v03.e3, $v00.e0                             ## L:889  |     23 | vLenInv.w = invert_half_sqrt(vLenInv).x;
-  vmudl $v04, $v04, $v30.e0                          ## L:890  |   **26 | vLenInv >>= 9;
-  vmadm $v03, $v03, $v30.e0                          ## L:890  |     27 | vLenInv >>= 9;
-  vmadn $v04, $v00, $v00                             ## L:890  |     28 | vLenInv >>= 9;
+  vmudm $v03, $v03, $v30.e0                          ## L:890  |  ***27 | vLenInv >>= 9;
+  vmadl $v04, $v04, $v30.e0                          ## L:890  |     28 | vLenInv >>= 9;
   vmudl $v29, $v02, $v04.h3                          ## L:892  |  ***32 | v *= vLenInv.wwwwWWWW;
   vmadm $v29, $v01, $v04.h3                          ## L:892  |     33 | v *= vLenInv.wwwwWWWW;
   vmadn $v02, $v02, $v03.h3                          ## L:892  |     34 | v *= vLenInv.wwwwWWWW;

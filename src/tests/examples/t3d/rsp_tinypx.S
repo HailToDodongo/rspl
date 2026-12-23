@@ -190,9 +190,8 @@ TPXCmd_DrawColor:
   ori $at, $zero, %lo(SCREEN_SCALE_OFFSET)           ## L:862  |     30 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
   ldv $v19, 0, 0, $at                                ## L:862  |     31 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
   ldv $v19, 8, 0, $at                                ## L:862  |     32 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
-  vmudl $v20, $v00, $v31.e7                          ## L:864  |      ^ | screenSize >>= 8;
-  vmadm $v19, $v19, $v31.e7                          ## L:864  |  ***36 | screenSize >>= 8;
-  vmadn $v20, $v00, $v00                             ## L:864  |     37 | screenSize >>= 8;
+  vmudm $v19, $v19, $v31.e7                          ## L:864  |  ***36 | screenSize >>= 8;
+  vmadl $v20, $v00, $v31.e7                          ## L:864  |     37 | screenSize >>= 8;
   ldv $v18, 0, 8, $at                                ## L:866  |      ^ | vec16 screenOffset = load(SCREEN_SCALE_OFFSET, 0x08).xyzwxyzw;
   ldv $v18, 8, 8, $at                                ## L:866  |     38 | vec16 screenOffset = load(SCREEN_SCALE_OFFSET, 0x08).xyzwxyzw;
   ori $at, $zero, %lo(NORM_SCALE_W)                  ## L:867  |     39 | vec16 normScaleW = load(NORM_SCALE_W).xyzwxyzw;
@@ -607,9 +606,8 @@ TPXCmd_DrawTextured:
   ori $at, $zero, %lo(SCREEN_SCALE_OFFSET)           ## L:1110 |     30 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
   ldv $v19, 0, 0, $at                                ## L:1110 |     31 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
   ldv $v19, 8, 0, $at                                ## L:1110 |     32 | vec32 screenSize:sint = load(SCREEN_SCALE_OFFSET).xyzwxyzw;
-  vmudl $v20, $v00, $v31.e7                          ## L:1112 |      ^ | screenSize >>= 8;
-  vmadm $v19, $v19, $v31.e7                          ## L:1112 |  ***36 | screenSize >>= 8;
-  vmadn $v20, $v00, $v00                             ## L:1112 |     37 | screenSize >>= 8;
+  vmudm $v19, $v19, $v31.e7                          ## L:1112 |  ***36 | screenSize >>= 8;
+  vmadl $v20, $v00, $v31.e7                          ## L:1112 |     37 | screenSize >>= 8;
   ldv $v18, 0, 8, $at                                ## L:1114 |      ^ | vec16 screenOffset = load(SCREEN_SCALE_OFFSET, 0x08).xyzwxyzw;
   ldv $v18, 8, 8, $at                                ## L:1114 |     38 | vec16 screenOffset = load(SCREEN_SCALE_OFFSET, 0x08).xyzwxyzw;
   ori $at, $zero, %lo(NORM_SCALE_W)                  ## L:1115 |     39 | vec16 normScaleW = load(NORM_SCALE_W).xyzwxyzw;

@@ -20,9 +20,8 @@ describe('Optimizer E2E - Merge Sequence', () =>
     expect(asm).toBe(`test:
   ori $at, $zero, %lo(SCREEN_SCALE_OFFSET)
   lqv $v01, 0, 0, $at
-  vmudl $v02, $v00, $v31.e7
-  vmadm $v01, $v01, $v31.e7
-  vmadn $v02, $v00, $v00
+  vmudm $v01, $v01, $v31.e7
+  vmadl $v02, $v00, $v31.e7
   END:
   jr $ra
   nop`);
@@ -45,9 +44,8 @@ describe('Optimizer E2E - Merge Sequence', () =>
   ori $at, $zero, %lo(SCREEN_SCALE_OFFSET)
   lqv $v01, 0, 0, $at
   vxor $v02, $v00, $v30.e7
-  vmudl $v02, $v02, $v31.e7
-  vmadm $v01, $v01, $v31.e7
-  vmadn $v02, $v00, $v00
+  vmudm $v01, $v01, $v31.e7
+  vmadl $v02, $v02, $v31.e7
   END:
   jr $ra
   nop`);

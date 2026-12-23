@@ -57,6 +57,33 @@ export function mergeSequence(asmFunc)
       }
     }
 
+    /**
+     * same for a 32-bit right-shift, e.g.:
+     * 
+     *   vec32 screenSize;
+     *   screenSize:sint = load(...);
+     * 
+     *   screenSize:sfract = 0;
+     *   screenSize >>= 8;
+     * 
+     * the fraction must be initialized here, 
+     * but the shift that follows can be optimized to just directly use VZERO
+     */
+    const isSetZero = asm.op === "vxor" && asm.args[1] === REG.VZERO && asm.args[2]?.startsWith(REG.VZERO);
+    const asmMul0 = lines[i+1];
+    const asmMul1 = lines[i+2];
 
+    if(isSetZero && asmMul0?.op === "vmudm" && asmMul1?.op === "vmadl") 
+    {
+      const targetReg = asm.args[0];
+      const usedBefore = asmMul0.args.some(arg => (arg + "").split(".")[0] === targetReg);
+      if(!usedBefore && asmMul1.args[0] === targetReg && asmMul1.args[1] === targetReg)
+      {
+        asmMul1.args[1] = REG.VZERO;
+        lines.splice(i, 1);
+        i-=1;
+        continue;
+      }
+    }
   }
 }

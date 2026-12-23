@@ -209,8 +209,7 @@ T3DCmd_VertLoad:
   ori $at, $zero, %lo(SCREEN_SCALE_OFFSET)
   ldv $v13, 0, 0, $at
   ldv $v13, 8, 0, $at
-  vmudl $v14, $v00, $v31.e3
-  vmadm $v13, $v13, $v31.e3
+  vmudm $v13, $v13, $v31.e3
   ldv $v12, 0, 8, $at
   ldv $v12, 8, 8, $at
   ori $at, $zero, %lo(FOG_SCALE_OFFSET)
@@ -224,7 +223,7 @@ T3DCmd_VertLoad:
   lbu $s2, %lo(ACTIVE_LIGHT_SIZE)
   addu $s2, $s2, $s3
   jal DMAWaitIdle
-  vmadn $v14, $v00, $v00
+  vmadl $v14, $v00, $v31.e3
   LABEL_T3DCmd_VertLoad_0001:
   lqv $v06, 0, 0, $s4
   vand $v05, $v17, $v06.h3
@@ -361,9 +360,8 @@ triToScreenSpace:
   ori $at, $zero, %lo(SCREEN_SCALE_OFFSET)
   ldv $v01, 0, 0, $at
   ldv $v02, 0, 8, $at
-  vmudl $v02, $v00, $v31.e3
-  vmadm $v01, $v01, $v31.e3
-  vmadn $v02, $v00, $v00
+  vmudm $v01, $v01, $v31.e3
+  vmadl $v02, $v00, $v31.e3
   ldv $v03, 0, 8, $at
   ldv $v04, 0, 16, $s6
   ldv $v05, 0, 24, $s6
@@ -443,9 +441,8 @@ T3DCmd_TriDraw:
   vsubc $v20, $v25, $v27.v
   vsub $v19, $v24, $v26.v
   lpv $v17, 0, 0, $s4
-  vmudl $v18, $v00, $v31.e7
-  vmadm $v17, $v17, $v31.e7
-  vmadn $v18, $v00, $v00
+  vmudm $v17, $v17, $v31.e7
+  vmadl $v18, $v00, $v31.e7
   ori $at, $zero, %lo(RSPQ_SCRATCH_MEM)
   sdv $v17, 0, 0, $at
   ldv $v17, 8, 0, $at
@@ -663,9 +660,8 @@ normalizeMatrixVector:
   vrsqh $v03.e3, $v03.e0
   vrsql $v04.e3, $v04.e0
   vrsqh $v03.e3, $v00.e0
-  vmudl $v04, $v04, $v30.e0
-  vmadm $v03, $v03, $v30.e0
-  vmadn $v04, $v00, $v00
+  vmudm $v03, $v03, $v30.e0
+  vmadl $v04, $v04, $v30.e0
   vmudl $v29, $v02, $v04.h3
   vmadm $v29, $v01, $v04.h3
   vmadn $v02, $v02, $v03.h3
